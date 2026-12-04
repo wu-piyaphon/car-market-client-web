@@ -63,7 +63,7 @@ export default function LoanCalculatorForm({
     >
       <article className="mb-8 flex flex-col rounded-l-2xl bg-white p-5 pb-0 md:mb-0 md:p-10 lg:p-14">
         <h2 className="font-bold text-5xl text-primary md:mb-3 md:text-6xl lg:text-11xl">
-          คำณวนสินเชื่อ
+          คำนวณสินเชื่อ
         </h2>
         <p className="hidden text-base md:block lg:text-xl">
           ช่วยให้คุณวางแผนการผ่อนได้ง่ายๆ รู้ค่างวดล่วงหน้าเบื้องต้นได้เลย ผลการพิจารณา

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getCars } from "@/services";
+import { getAllCars } from "@/services";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://goodcarmarket.com";
@@ -51,19 +51,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   // Dynamic car detail pages
-  let carPages: MetadataRoute.Sitemap = [];
-  const result = await getCars({ page: 1, pageSize: 1000 });
-
-  if (result.success) {
-    carPages = result.data.items
-      .filter((car) => car.isActive)
-      .map((car) => ({
-        url: `${baseUrl}/cars/${car.slug}`,
-        lastModified: new Date(),
-        changeFrequency: "weekly" as const,
-        priority: 0.8,
-      }));
-  }
+  const cars = await getAllCars();
+  const carPages: MetadataRoute.Sitemap = cars.map((car) => ({
+    url: `${baseUrl}/cars/${car.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
 
   return [...staticPages, ...carPages];
 }

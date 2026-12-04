@@ -23,8 +23,6 @@ export type CarListItem = {
   subModel: string;
   modelYear: number;
   price: number;
-  originalLicensePlate: string | null;
-  currentLicensePlate: string;
   isActive: boolean;
   slug: string;
 };
@@ -42,8 +40,6 @@ export type CarDetail = {
   mileage: number | null;
   price: number;
   images: string[];
-  originalLicensePlate: string | null;
-  currentLicensePlate: string;
   isActive: boolean;
   salesType: SalesType;
   createdAt: string;
