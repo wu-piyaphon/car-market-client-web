@@ -5,18 +5,14 @@ import CarDetailCard from "@/components/sections/cars/detail/car-detail-card";
 import CarDetailCarousel from "@/components/sections/cars/detail/car-detail-carousel";
 import LoanCalculatorForm from "@/components/sections/loan-calculator/loan-calculator-form";
 import { CONFIG } from "@/global-config";
-import { getCarBySlug, getCars } from "@/services";
+import { getAllCars, getCarBySlug } from "@/services";
 
 // ----------------------------------------------------------------------
 
 export async function generateStaticParams() {
-  const result = await getCars({ page: 1, pageSize: 1000 });
+  const cars = await getAllCars();
 
-  if (!result.success) return [];
-
-  return result.data.items
-    .filter((car) => car.isActive)
-    .map((car) => ({ slug: car.slug }));
+  return cars.map((car) => ({ slug: car.slug }));
 }
 
 export const revalidate = 3600;
@@ -121,8 +117,11 @@ export default async function Page({ params }: PageProps) {
     <section aria-labelledby="car-detail-heading">
       <script
         type="application/ld+json"
+        // Escaped so a "</script>" inside a car's data cannot end the tag
         // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD requires dangerouslySetInnerHTML
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
 
       <Container className="px-0 md:block md:px-10 md:py-12 lg:px-15">

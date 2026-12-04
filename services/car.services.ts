@@ -5,6 +5,7 @@ import { buildQueryString } from "@/lib/params";
 import type { CarFilterSchema } from "@/lib/schemas/car-filter-schema";
 import type {
   CarDetail,
+  CarListItem,
   GetCarsQueryParams,
   GetCarsResponse,
 } from "@/types/car.types";
@@ -34,6 +35,25 @@ export async function getCars(
       error: error instanceof Error ? error.message : "Failed to fetch cars",
     };
   }
+}
+
+const ALL_CARS_PAGE_SIZE = 1000;
+
+/** Every active car, fetched page by page so the list is not cut off at one page. */
+export async function getAllCars(): Promise<CarListItem[]> {
+  const cars: CarListItem[] = [];
+
+  for (let page = 1; ; page++) {
+    const result = await getCars({ page, pageSize: ALL_CARS_PAGE_SIZE });
+    if (!result.success) break;
+
+    cars.push(...result.data.items);
+    if (result.data.items.length === 0 || cars.length >= result.data.total) {
+      break;
+    }
+  }
+
+  return cars;
 }
 
 // ----------------------------------------------------------------------
