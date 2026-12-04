@@ -10,9 +10,7 @@ export async function getMoreCarsAction(
   signal?: AbortSignal,
 ): ServiceResponse<GetCarsResponse> {
   try {
-    const searchParams = params
-      ? buildSearchParams(params)
-      : new URLSearchParams();
+    const searchParams = buildSearchParams({ ...params, isActive: true });
 
     const endpoint = `${API_ENDPOINTS.CARS.LIST}?${searchParams.toString()}`;
     const response = await fetcher.get<GetCarsResponse>(endpoint, {
