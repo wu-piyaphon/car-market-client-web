@@ -1,8 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import Form from "@/components/hook-forms/form";
 import RHFRadioGroup from "@/components/hook-forms/rhf-radio";
 import RHFTextField from "@/components/hook-forms/rhf-textfield";
@@ -55,6 +57,9 @@ export default function CarSellingForm() {
       setIsSubmitted(true);
     } catch (error) {
       console.error(error);
+      toast.error("ส่งข้อมูลไม่สำเร็จ", {
+        description: "กรุณาลองใหม่อีกครั้ง หรือติดต่อเราทางโทรศัพท์",
+      });
     }
   });
 
@@ -90,8 +95,9 @@ export default function CarSellingForm() {
             size="lg"
             variant="outline"
             className="hidden md:inline-flex md:w-[140px] lg:w-[175px]"
+            asChild
           >
-            กลับสู่หน้าหลัก
+            <Link href="/">กลับสู่หน้าหลัก</Link>
           </Button>
           <Button
             size="lg"

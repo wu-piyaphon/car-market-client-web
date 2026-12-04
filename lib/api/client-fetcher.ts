@@ -33,10 +33,11 @@ class ClientAPIFetcher {
       const response = await fetch(fullURL, {
         ...fetchOptions,
         signal: controller.signal,
-        headers: {
-          "Content-Type": "application/json",
-          ...fetchOptions.headers,
-        },
+        // The browser sets the multipart boundary itself for FormData
+        headers:
+          fetchOptions.body instanceof FormData
+            ? fetchOptions.headers
+            : { "Content-Type": "application/json", ...fetchOptions.headers },
       });
 
       clearTimeout(timeoutId);
@@ -107,7 +108,12 @@ class ClientAPIFetcher {
   ): Promise<T> {
     const response = await this.fetchWithTimeout(endpoint, {
       method: "POST",
-      body: body ? JSON.stringify(body) : undefined,
+      body:
+        body instanceof FormData
+          ? body
+          : body
+            ? JSON.stringify(body)
+            : undefined,
       ...options,
     });
 

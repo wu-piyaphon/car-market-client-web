@@ -4,15 +4,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import Form from "@/components/hook-forms/form";
 import { Button } from "@/components/ui/button";
 import FormSuccess from "@/components/ui/form-states/form-success";
+import { API_ENDPOINTS, clientAPI } from "@/lib/api";
 import {
   type CarValuationSchema,
   carValuationSchema,
 } from "@/lib/schemas/car-valuation-schema";
 import { cn } from "@/lib/utils";
-import { submitCarValuationForm } from "@/services/actions/car-valuation.actions";
 import type { BrandOption } from "@/types/brand.types";
 import ValuationCarForm from "./valuation-form/valuation-car-form";
 import ValuationContactForm from "./valuation-form/valuation-contact-form";
@@ -20,6 +21,8 @@ import ValuationFinanceForm from "./valuation-form/valuation-finance-form";
 import ValuationImageForm from "./valuation-form/valuation-image-form";
 
 // ----------------------------------------------------------------------
+
+const UPLOAD_TIMEOUT_MS = 120_000;
 
 type CarValuationFormProps = {
   brandOptions: BrandOption[];
@@ -70,15 +73,17 @@ export default function CarValuationForm({
         }
       });
 
-      const res = await submitCarValuationForm(formData);
-
-      if (!res.success) {
-        throw new Error(res.error || "Failed to submit form");
-      }
+      // Sent straight to the API: twelve photos exceed what a server action accepts
+      await clientAPI.post(API_ENDPOINTS.VALUATION.SUBMIT, formData, {
+        timeout: UPLOAD_TIMEOUT_MS,
+      });
 
       setIsSubmitted(true);
     } catch (error) {
       console.error(error);
+      toast.error("ส่งข้อมูลไม่สำเร็จ", {
+        description: "กรุณาลองใหม่อีกครั้ง หรือติดต่อเราทางโทรศัพท์",
+      });
     }
   });
 
